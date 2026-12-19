@@ -10,20 +10,56 @@ else{<div class="row g-4"><div class="col-lg-8"><div class="card p-3"><div class
  <div><a class="fw-bold text-decoration-none" asp-controller="Shop" asp-action="Details" asp-route-slug="@i.Product.Slug">@i.Product.Name</a>
  <div class="small" style="color:var(--gn-muted)">@i.Product.Category.Name</div></div></div></td>
  <td>Rs. @i.Product.Price.ToString("#,##0")</td>
- <td><form asp-action="Update" method="post" class="d-flex gap-1">
+ <td><form asp-action="Update" method="post" class="d-flex gap-1 qty-form">
    <input type="hidden" name="cartItemId" value="@i.Id" />
-   <input class="form-control qty-input" type="number" name="quantity" value="@i.Quantity" min="0" max="@i.Product.StockQuantity" />
-   <button class="btn btn-outline-primary btn-sm" type="submit">Update</button></form></td>
- <td class="fw-bold">Rs. @((i.Product.Price*i.Quantity).ToString("#,##0"))</td>
+   <input class="form-control qty-input" type="number" name="quantity" value="@i.Quantity" min="0" max="@i.Product.StockQuantity" data-cart-item="@i.Id" />
+   <noscript><button class="btn btn-outline-primary btn-sm" type="submit">Update</button></noscript></form></td>
+ <td class="fw-bold item-subtotal" data-cart-item="@i.Id">Rs. @((i.Product.Price*i.Quantity).ToString("#,##0"))</td>
  <td><form asp-action="Remove" method="post" data-confirm="Remove this item?">
    <input type="hidden" name="cartItemId" value="@i.Id" />
    <button class="btn btn-link text-danger" type="submit"><i class="bi bi-trash"></i></button></form></td></tr>}
 </tbody></table></div></div></div>
 <div class="col-lg-4"><div class="card p-4"><h4 class="display-font">Order Summary</h4>
- <div class="d-flex justify-content-between"><span>Subtotal</span><strong>Rs. @Model.Subtotal.ToString("#,##0")</strong></div>
- <div class="d-flex justify-content-between"><span>Delivery</span><strong>@(Model.DeliveryFee==0?"Free":"Rs. "+Model.DeliveryFee.ToString("#,##0"))</strong></div>
- <hr /><div class="d-flex justify-content-between fs-5"><span>Total</span><strong>Rs. @Model.Total.ToString("#,##0")</strong></div>
+ <div class="d-flex justify-content-between"><span>Subtotal</span><strong id="cart-subtotal">Rs. @Model.Subtotal.ToString("#,##0")</strong></div>
+ <div class="d-flex justify-content-between"><span>Delivery</span><strong id="cart-delivery">@(Model.DeliveryFee==0?"Free":"Rs. "+Model.DeliveryFee.ToString("#,##0"))</strong></div>
+ <hr /><div class="d-flex justify-content-between fs-5"><span>Total</span><strong id="cart-total">Rs. @Model.Total.ToString("#,##0")</strong></div>
  <a class="btn btn-primary w-100 mt-3" asp-controller="Checkout" asp-action="Index">Proceed to Checkout</a>
  <a class="btn btn-outline-primary w-100 mt-2" asp-controller="Shop" asp-action="Index">Continue Shopping</a>
 </div></div></div>}
 </section>
+
+@section Scripts{
+<script>
+// Live quantity update: as soon as the quantity changes, send it to the
+// server and refresh the amounts on the page - no Update button needed.
+(function(){
+  const fmt = n => 'Rs. ' + Number(n).toLocaleString('en-US');
+  let timer;
+  document.querySelectorAll('.qty-input').forEach(function(input){
+    input.addEventListener('input', function(){
+      clearTimeout(timer);
+      timer = setTimeout(function(){ updateQuantity(input); }, 400);
+    });
+  });
+  async function updateQuantity(input){
+    const form = input.closest('form');
+    const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+    const body = new URLSearchParams({
+      cartItemId: input.dataset.cartItem,
+      quantity: input.value || 0,
+      __RequestVerificationToken: token
+    });
+    try{
+      const res = await fetch('/Cart/UpdateQuantity', { method:'POST', body: body });
+      const data = await res.json();
+      if(!data.success){ alert(data.message); location.reload(); return; }
+      if(Number(input.value) <= 0){ location.reload(); return; }
+      document.querySelector('.item-subtotal[data-cart-item="'+input.dataset.cartItem+'"]').textContent = fmt(data.itemSubtotal);
+      document.getElementById('cart-subtotal').textContent = fmt(data.subtotal);
+      document.getElementById('cart-delivery').textContent = data.deliveryFee === 0 ? 'Free' : fmt(data.deliveryFee);
+      document.getElementById('cart-total').textContent = fmt(data.total);
+    }catch(e){ /* network issue: leave amounts as-is, user can retry */ }
+  }
+})();
+</script>
+}
