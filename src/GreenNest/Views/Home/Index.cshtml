@@ -1,0 +1,71 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "Grow Something Beautiful"; }
+<section class="hero"><div class="container"><div class="row align-items-center g-0">
+ <div class="col-lg-6 hero-copy">
+  <p class="eyebrow">Premium Plants &amp; Gardening</p>
+  <h1>Grow Something Beautiful</h1>
+  <p class="lead" style="color:var(--gn-muted)">Indoor plants, succulents, planters and care essentials — chosen for real homes, with honest care guidance on every product.</p>
+  <div class="d-flex gap-2 flex-wrap mt-4">
+    <a class="btn btn-primary btn-lg" asp-controller="Shop" asp-action="Index">Shop Now</a>
+    <a class="btn btn-outline-primary btn-lg" asp-controller="PlantCare" asp-action="Index">Explore Plants</a>
+  </div>
+  <div class="d-flex gap-4 mt-4 small"><span><i class="bi bi-truck"></i> Cash on Delivery</span>
+  <span><i class="bi bi-shield-check"></i> Healthy-plant check</span><span><i class="bi bi-droplet"></i> Care guidance</span></div>
+ </div>
+ <div class="col-lg-6"><img src="~/images/hero.svg" alt="GreenNest botanical illustration" /></div>
+</div></div></section>
+
+<section class="section container">
+ <p class="eyebrow">Browse</p><h2 class="mb-4">Featured Plant Categories</h2>
+ <div class="row g-3">
+ @foreach (var c in Model.Categories) {
+  <div class="col-6 col-md-4 col-lg-3"><a class="card category-tile" asp-controller="Shop" asp-action="Index" asp-route-categoryId="@c.Id">
+    <img src="@(c.ImageUrl ?? "/images/placeholder.svg")" alt="@c.Name" />
+    <div class="p-3"><strong>@c.Name</strong><div class="small" style="color:var(--gn-muted)">@c.Description</div></div></a></div>
+ }
+ </div>
+</section>
+
+<section class="section section-soft"><div class="container">
+ <p class="eyebrow">Loved by plant parents</p><h2 class="mb-4">Best-Selling Products</h2>
+ <div class="row g-3">@foreach (var p in Model.BestSellers) { <div class="col-6 col-lg-3"><partial name="_ProductCard" model="p" /></div> }</div>
+</div></section>
+
+<section class="section container">
+ <div class="d-flex justify-content-between align-items-end flex-wrap"><div><p class="eyebrow">For your home</p><h2>Indoor Plant Collection</h2></div>
+ <a asp-controller="Shop" asp-action="Index" asp-route-suitability="Indoor">View all indoor <i class="bi bi-arrow-right"></i></a></div>
+ <div class="row g-3 mt-2">@foreach (var p in Model.Indoor) { <div class="col-6 col-lg-3"><partial name="_ProductCard" model="p" /></div> }</div>
+</section>
+
+<section class="section container pt-0">
+ <div class="d-flex justify-content-between align-items-end flex-wrap"><div><p class="eyebrow">Start easy</p><h2>Beginner-Friendly Plants</h2></div>
+ <a asp-controller="Shop" asp-action="Index" asp-route-difficulty="Beginner">View beginner plants <i class="bi bi-arrow-right"></i></a></div>
+ <div class="row g-3 mt-2">@foreach (var p in Model.BeginnerFriendly) { <div class="col-6 col-lg-3"><partial name="_ProductCard" model="p" /></div> }</div>
+</section>
+
+<section class="section section-soft"><div class="container"><div class="row g-4 align-items-center">
+ <div class="col-lg-6"><p class="eyebrow">Plant Care</p><h2>Know your light, water with confidence</h2>
+ <p>Every GreenNest plant lists its sunlight, watering rhythm and difficulty, so you can match a plant to your room before you buy — not after it struggles.</p>
+ <a class="btn btn-primary" asp-controller="PlantCare" asp-action="Index">Find plants by care needs</a></div>
+ <div class="col-lg-6"><div class="row g-3">
+   <div class="col-6"><div class="card p-3 h-100"><i class="bi bi-sun fs-3"></i><strong>Sunlight</strong><span class="small">Low, bright indirect or full sun.</span></div></div>
+   <div class="col-6"><div class="card p-3 h-100"><i class="bi bi-droplet fs-3"></i><strong>Watering</strong><span class="small">Clear weekly rhythms, no guessing.</span></div></div>
+   <div class="col-6"><div class="card p-3 h-100"><i class="bi bi-bar-chart fs-3"></i><strong>Difficulty</strong><span class="small">Beginner to advanced, honestly rated.</span></div></div>
+   <div class="col-6"><div class="card p-3 h-100"><i class="bi bi-house-heart fs-3"></i><strong>Indoor / Outdoor</strong><span class="small">Suitability on every plant.</span></div></div>
+ </div></div>
+</div></div></section>
+
+<section class="container section pb-0"><div class="promo d-flex justify-content-between align-items-center flex-wrap gap-3">
+ <div><h2 class="mb-1">Free delivery on orders over Rs. 5,000</h2><p class="mb-0">Cash on Delivery, carefully packed plants, care card in every box.</p></div>
+ <a class="btn btn-earth btn-lg" asp-controller="Shop" asp-action="Index">Start Shopping</a>
+</div></section>
+
+<section class="section container">
+ <p class="eyebrow">Sample testimonials</p><h2 class="mb-4">What Plant Parents Say</h2>
+ <div class="row g-3">
+  @foreach (var t in new[]{("Ayesha — Sample","My monstera arrived with a new leaf already opening. The care notes made the first month easy."),
+  ("Bilal — Sample","Finally a store that tells you the light a plant needs before you buy it. Snake plant is thriving."),
+  ("Mahnoor — Sample","Beautiful packaging, healthy succulents, and Cash on Delivery made ordering simple.")})
+  { <div class="col-md-4"><div class="card testimonial"><div class="stars">★★★★★</div><p>“@t.Item2”</p><strong>@t.Item1</strong></div></div> }
+ </div>
+</section>

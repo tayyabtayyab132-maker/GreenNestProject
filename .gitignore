@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+.env
+src/GreenNest/wwwroot/uploads/products/*
+!src/GreenNest/wwwroot/uploads/products/.gitkeep
+TestResults/

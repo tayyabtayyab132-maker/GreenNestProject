@@ -1,0 +1,29 @@
+@model CartViewModel
+@{ ViewData["Title"]="Cart"; }
+<section class="section container"><p class="eyebrow">Shopping Cart</p><h1 class="mb-4">Your Cart</h1>
+@if(Model.Cart.Items.Count==0){<div class="empty-state"><i class="bi bi-basket fs-1"></i><h3>Your cart is empty</h3>
+<p>Add a plant or two and they will appear here.</p><a class="btn btn-primary" asp-controller="Shop" asp-action="Index">Continue Shopping</a></div>}
+else{<div class="row g-4"><div class="col-lg-8"><div class="card p-3"><div class="table-responsive">
+<table class="table align-middle"><thead><tr><th>Product</th><th>Unit Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead><tbody>
+@foreach(var i in Model.Cart.Items){<tr>
+ <td><div class="d-flex align-items-center gap-3"><img src="@(i.Product.ImageUrl ?? "/images/placeholder.svg")" alt="@i.Product.Name" width="64" height="64" class="rounded-3" style="object-fit:cover" />
+ <div><a class="fw-bold text-decoration-none" asp-controller="Shop" asp-action="Details" asp-route-slug="@i.Product.Slug">@i.Product.Name</a>
+ <div class="small" style="color:var(--gn-muted)">@i.Product.Category.Name</div></div></div></td>
+ <td>Rs. @i.Product.Price.ToString("#,##0")</td>
+ <td><form asp-action="Update" method="post" class="d-flex gap-1">
+   <input type="hidden" name="cartItemId" value="@i.Id" />
+   <input class="form-control qty-input" type="number" name="quantity" value="@i.Quantity" min="0" max="@i.Product.StockQuantity" />
+   <button class="btn btn-outline-primary btn-sm" type="submit">Update</button></form></td>
+ <td class="fw-bold">Rs. @((i.Product.Price*i.Quantity).ToString("#,##0"))</td>
+ <td><form asp-action="Remove" method="post" data-confirm="Remove this item?">
+   <input type="hidden" name="cartItemId" value="@i.Id" />
+   <button class="btn btn-link text-danger" type="submit"><i class="bi bi-trash"></i></button></form></td></tr>}
+</tbody></table></div></div></div>
+<div class="col-lg-4"><div class="card p-4"><h4 class="display-font">Order Summary</h4>
+ <div class="d-flex justify-content-between"><span>Subtotal</span><strong>Rs. @Model.Subtotal.ToString("#,##0")</strong></div>
+ <div class="d-flex justify-content-between"><span>Delivery</span><strong>@(Model.DeliveryFee==0?"Free":"Rs. "+Model.DeliveryFee.ToString("#,##0"))</strong></div>
+ <hr /><div class="d-flex justify-content-between fs-5"><span>Total</span><strong>Rs. @Model.Total.ToString("#,##0")</strong></div>
+ <a class="btn btn-primary w-100 mt-3" asp-controller="Checkout" asp-action="Index">Proceed to Checkout</a>
+ <a class="btn btn-outline-primary w-100 mt-2" asp-controller="Shop" asp-action="Index">Continue Shopping</a>
+</div></div></div>}
+</section>

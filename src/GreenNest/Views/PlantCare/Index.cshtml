@@ -1,0 +1,32 @@
+@model ShopViewModel
+@{ ViewData["Title"]="Plant Care"; }
+<section class="section container">
+ <p class="eyebrow">Signature Plant Care</p><h1>Find a plant that fits your light &amp; routine</h1>
+ <p class="lead" style="color:var(--gn-muted)">Filter by sunlight, difficulty and indoor/outdoor suitability. Every result carries watering and care guidance.</p>
+ <div class="row g-3 my-4">
+  <div class="col-md-4"><div class="card p-3 h-100"><h5 class="display-font"><i class="bi bi-sun"></i> Light first</h5><p class="small mb-0">Bright indirect suits most indoor foliage; full sun is for outdoor flowering plants.</p></div></div>
+  <div class="col-md-4"><div class="card p-3 h-100"><h5 class="display-font"><i class="bi bi-droplet"></i> Water rhythm</h5><p class="small mb-0">Weekly for leafy plants, every 2-3 weeks for succulents. Always check soil first.</p></div></div>
+  <div class="col-md-4"><div class="card p-3 h-100"><h5 class="display-font"><i class="bi bi-bar-chart"></i> Honest difficulty</h5><p class="small mb-0">Beginner plants forgive missed waterings; advanced plants reward routine.</p></div></div>
+ </div>
+ 
+<form method="get" class="filter-bar mb-4"><div class="row g-2 align-items-end">
+ <div class="col-md-3"><label class="form-label">Search</label><input class="form-control" name="search" value="@Model.Search" placeholder="Plant name..." /></div>
+ <div class="col-md-2"><label class="form-label">Category</label><select class="form-select" name="categoryId">
+   <option value="">All categories</option>
+   @foreach(var c in Model.Categories){<option value="@c.Id" selected="@(Model.CategoryId==c.Id)">@c.Name</option>}</select></div>
+ <div class="col-md-2"><label class="form-label">Sunlight</label><select class="form-select" name="sunlight">
+   <option value="">Any light</option>
+   @foreach(var s in new[]{"Low Light","Bright Indirect","Full Sun"}){<option selected="@(Model.Sunlight==s)">@s</option>}</select></div>
+ <div class="col-md-2"><label class="form-label">Difficulty</label><select class="form-select" name="difficulty">
+   <option value="">Any level</option>
+   @foreach(var s in new[]{"Beginner","Intermediate","Advanced"}){<option selected="@(Model.Difficulty==s)">@s</option>}</select></div>
+ <div class="col-md-2"><label class="form-label">Sort</label><select class="form-select" name="sort">
+   <option value="">Featured</option><option value="price-asc" selected="@(Model.Sort=="price-asc")">Price: Low to High</option>
+   <option value="price-desc" selected="@(Model.Sort=="price-desc")">Price: High to Low</option>
+   <option value="name" selected="@(Model.Sort=="name")">Name A-Z</option></select></div>
+ <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+</div></form>
+
+ @if(Model.Result.Items.Count==0){<div class="empty-state"><h3>No plants match those care needs</h3><p>Try widening the filters.</p></div>}
+ else{<div class="row g-3">@foreach(var p in Model.Result.Items){<div class="col-6 col-lg-4"><partial name="_ProductCard" model="p" /></div>}</div>}
+</section>

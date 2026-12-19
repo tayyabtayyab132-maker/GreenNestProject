@@ -1,0 +1,39 @@
+@model CheckoutViewModel
+@{ ViewData["Title"]="Checkout"; }
+<section class="section container"><p class="eyebrow">Checkout</p><h1 class="mb-4">Delivery &amp; Payment</h1>
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<form asp-action="PlaceOrder" method="post"><div class="row g-4">
+ <div class="col-lg-7"><div class="card p-4">
+  <h4 class="display-font">Delivery Address</h4>
+  @if(Model.Addresses.Count>0){
+   <label class="form-label">Saved addresses</label>
+   <select class="form-select mb-3" asp-for="SelectedAddressId">
+     <option value="">Use a new address below</option>
+     @foreach(var a in Model.Addresses){<option value="@a.Id">@a.FullName — @a.Line1, @a.City @(a.IsDefault?"(default)":"")</option>}
+   </select>}
+  <div class="row g-3">
+   <div class="col-md-6"><label class="form-label">Full name</label><input class="form-control" asp-for="FullName" /></div>
+   <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" asp-for="Phone" /></div>
+   <div class="col-12"><label class="form-label">Address</label><input class="form-control" asp-for="Line1" placeholder="House, street, area" /></div>
+   <div class="col-md-6"><label class="form-label">City</label><input class="form-control" asp-for="City" /></div>
+   <div class="col-md-6"><label class="form-label">Postal code</label><input class="form-control" asp-for="PostalCode" /></div>
+   <div class="col-12"><div class="form-check"><input class="form-check-input" asp-for="SaveAddress" />
+     <label class="form-check-label" asp-for="SaveAddress">Save this address for next time</label></div></div>
+  </div>
+  <h4 class="display-font mt-4">Payment</h4>
+  <div class="form-check"><input class="form-check-input" type="radio" checked disabled />
+    <label class="form-check-label"><i class="bi bi-cash-coin"></i> Cash on Delivery — pay when your plants arrive</label></div>
+  <p class="small" style="color:var(--gn-muted)">No card details are collected.</p>
+ </div></div>
+ <div class="col-lg-5"><div class="card p-4"><h4 class="display-font">Order Summary</h4>
+  @foreach(var i in Model.Cart.Cart.Items){
+   <div class="d-flex justify-content-between small py-1"><span>@i.Product.Name × @i.Quantity</span>
+   <span>Rs. @((i.Product.Price*i.Quantity).ToString("#,##0"))</span></div>}
+  <hr />
+  <div class="d-flex justify-content-between"><span>Subtotal</span><strong>Rs. @Model.Cart.Subtotal.ToString("#,##0")</strong></div>
+  <div class="d-flex justify-content-between"><span>Delivery</span><strong>@(Model.Cart.DeliveryFee==0?"Free":"Rs. "+Model.Cart.DeliveryFee.ToString("#,##0"))</strong></div>
+  <div class="d-flex justify-content-between fs-5 mt-2"><span>Final payable</span><strong>Rs. @Model.Cart.Total.ToString("#,##0")</strong></div>
+  <button class="btn btn-primary w-100 btn-lg mt-3" type="submit">Place Order</button>
+  <a class="btn btn-link w-100" asp-controller="Cart" asp-action="Index">Back to cart</a>
+ </div></div>
+</div></form></section>

@@ -1,0 +1,13 @@
+@model List<Order>
+@{ ViewData["Title"]="My Orders"; }
+<section class="section container"><p class="eyebrow">Order History</p><h1 class="mb-4">My Orders</h1>
+@if(Model.Count==0){<div class="empty-state"><h3>No orders yet</h3><p>Your plant orders will appear here.</p>
+<a class="btn btn-primary" asp-controller="Shop" asp-action="Index">Start Shopping</a></div>}
+else{<div class="card p-3"><div class="table-responsive"><table class="table align-middle">
+<thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th></th></tr></thead><tbody>
+@foreach(var o in Model){<tr><td class="fw-bold">@o.OrderNumber</td><td>@o.PlacedAt.ToString("dd MMM yyyy")</td>
+<td>@o.Items.Sum(i=>i.Quantity)</td><td>Rs. @o.Total.ToString("#,##0")</td>
+<td><span class="badge-soft">@o.Status</span></td><td>@(o.Payment?.Status.ToString() ?? "-")</td>
+<td><a class="btn btn-outline-primary btn-sm" asp-action="OrderDetails" asp-route-id="@o.Id">Details</a></td></tr>}
+</tbody></table></div></div>}
+</section>

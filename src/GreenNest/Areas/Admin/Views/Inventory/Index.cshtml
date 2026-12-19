@@ -1,0 +1,14 @@
+@model List<Product>
+@{ ViewData["Title"]="Inventory"; }
+<p class="eyebrow">Stock Control</p><h1 class="mb-4">Inventory</h1>
+<div class="card p-3"><div class="table-responsive"><table class="table align-middle">
+<thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Availability</th><th>Set Stock</th></tr></thead><tbody>
+@foreach(var p in Model){<tr><td class="fw-bold">@p.Name</td><td>@p.Category.Name</td><td>@p.StockQuantity</td>
+<td>@if(p.StockQuantity==0){<span class="badge text-bg-danger">Out of stock</span>}
+else if(p.StockQuantity<=5){<span class="badge text-bg-warning">Low stock</span>}
+else{<span class="badge-soft">Healthy</span>}</td>
+<td><form asp-action="Adjust" method="post" class="d-flex gap-1">
+<input type="hidden" name="id" value="@p.Id" />
+<input class="form-control qty-input" type="number" name="stockQuantity" value="@p.StockQuantity" min="0" />
+<button class="btn btn-outline-primary btn-sm" type="submit">Save</button></form></td></tr>}
+</tbody></table></div></div>

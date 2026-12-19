@@ -1,0 +1,22 @@
+@model DashboardViewModel
+@{ ViewData["Title"]="Dashboard"; }
+<p class="eyebrow">Admin Dashboard</p><h1 class="mb-4">GreenNest at a Glance</h1>
+<div class="row g-3">
+ @foreach(var s in new[]{("Customers",Model.Customers.ToString()),("Products",Model.Products.ToString()),
+ ("Orders",Model.Orders.ToString()),("Total Sales","Rs. "+Model.Sales.ToString("#,##0")),
+ ("Pending Orders",Model.PendingOrders.ToString())}){
+ <div class="col-6 col-lg"><div class="card stat-card"><div class="num">@s.Item2</div><div style="color:var(--gn-muted)">@s.Item1</div></div></div>}
+</div>
+<div class="row g-4 mt-2"><div class="col-lg-7"><div class="card p-4"><h4 class="display-font">Recent Orders</h4>
+@if(Model.RecentOrders.Count==0){<p class="mb-0">No orders yet.</p>}
+else{<div class="table-responsive"><table class="table"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>
+@foreach(var o in Model.RecentOrders){<tr><td><a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id">@o.OrderNumber</a></td>
+<td>@o.User.FullName</td><td>Rs. @o.Total.ToString("#,##0")</td><td><span class="badge-soft">@o.Status</span></td></tr>}
+</tbody></table></div>}</div></div>
+<div class="col-lg-5"><div class="card p-4"><h4 class="display-font">Orders by Status</h4>
+@foreach(var kv in Model.OrdersByStatus){<div class="d-flex justify-content-between py-1"><span>@kv.Key</span><strong>@kv.Value</strong></div>}
+<h4 class="display-font mt-4">Low Stock</h4>
+@if(Model.LowStock.Count==0){<p class="mb-0">No low-stock products.</p>}
+@foreach(var p in Model.LowStock){<div class="d-flex justify-content-between py-1"><span>@p.Name</span>
+<span class="badge @(p.StockQuantity==0?"text-bg-danger":"text-bg-warning")">@p.StockQuantity left</span></div>}
+</div></div></div>

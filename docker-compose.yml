@@ -1,0 +1,42 @@
+# GreenNest local Docker stack. Ports differ from Aftab Fashion Store (8080/14333)
+# so both projects can run side by side: web 8081, SQL 14334.
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: greennest-db
+    environment:
+      ACCEPT_EULA: "Y"
+      # LOCAL DEV DEFAULT ONLY — override via .env / real secret outside your laptop.
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-GreenNest!Dev123}"
+      MSSQL_PID: "Developer"
+    ports:
+      - "14334:1433"
+    volumes:
+      - greennest-sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Published image alternative (after CI runs on your GitHub repo):
+    # image: ghcr.io/OWNER/greennest:latest
+    container_name: greennest-web
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=GreenNestDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-GreenNest!Dev123};TrustServerCertificate=True"
+    ports:
+      - "8081:8080"
+    volumes:
+      - greennest-uploads:/app/wwwroot/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  greennest-sqldata:
+  greennest-uploads:

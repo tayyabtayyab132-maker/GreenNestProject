@@ -1,0 +1,13 @@
+@model AddressViewModel
+@{ ViewData["Title"]=Model.Id==0?"Add Address":"Edit Address"; }
+<section class="section container"><div class="row justify-content-center"><div class="col-lg-6">
+<div class="card p-4"><h1>@ViewData["Title"]</h1>
+<form asp-action="SaveAddress" method="post"><input type="hidden" asp-for="Id" />
+<label class="form-label">Full name</label><input class="form-control mb-2" asp-for="FullName" /><span asp-validation-for="FullName" class="text-danger small"></span>
+<label class="form-label mt-2">Phone</label><input class="form-control mb-2" asp-for="Phone" /><span asp-validation-for="Phone" class="text-danger small"></span>
+<label class="form-label mt-2">Address</label><input class="form-control mb-2" asp-for="Line1" /><span asp-validation-for="Line1" class="text-danger small"></span>
+<div class="row"><div class="col-md-6"><label class="form-label mt-2">City</label><input class="form-control" asp-for="City" /></div>
+<div class="col-md-6"><label class="form-label mt-2">Postal code</label><input class="form-control" asp-for="PostalCode" /></div></div>
+<div class="form-check my-3"><input class="form-check-input" asp-for="IsDefault" /><label class="form-check-label" asp-for="IsDefault">Default address</label></div>
+<button class="btn btn-primary" type="submit">Save Address</button>
+<a class="btn btn-link" asp-action="Profile">Cancel</a></form></div></div></div></section>

@@ -1,0 +1,27 @@
+@model Order
+@{ ViewData["Title"]="Order "+Model.OrderNumber;
+   var steps=new[]{OrderStatus.Pending,OrderStatus.Confirmed,OrderStatus.Processing,OrderStatus.Shipped,OrderStatus.Delivered}; }
+<section class="section container"><p class="eyebrow">Order Details</p>
+<h1>@Model.OrderNumber <span class="badge-soft align-middle">@Model.Status</span></h1>
+<p style="color:var(--gn-muted)">Placed @Model.PlacedAt.ToString("dd MMM yyyy, hh:mm tt") UTC</p>
+@if(Model.Status!=OrderStatus.Cancelled){
+<div class="d-flex flex-wrap gap-2 my-4">@foreach(var s in steps){
+ <span class="badge-soft" style="@(Array.IndexOf(steps,Model.Status)>=Array.IndexOf(steps,s)?"background:var(--gn-primary);color:#fff":"")">@s</span>
+ @if(s!=OrderStatus.Delivered){<span>→</span>}}</div>}
+<div class="row g-4"><div class="col-lg-8"><div class="card p-3"><div class="table-responsive">
+<table class="table align-middle"><thead><tr><th>Product</th><th>Unit Price</th><th>Qty</th><th>Line Total</th></tr></thead><tbody>
+@foreach(var i in Model.Items){<tr><td class="fw-bold">@i.ProductName</td><td>Rs. @i.UnitPrice.ToString("#,##0")</td>
+<td>@i.Quantity</td><td>Rs. @i.LineTotal.ToString("#,##0")</td></tr>}
+</tbody></table></div></div></div>
+<div class="col-lg-4"><div class="card p-4"><h4 class="display-font">Summary</h4>
+<div class="d-flex justify-content-between"><span>Subtotal</span><strong>Rs. @Model.Subtotal.ToString("#,##0")</strong></div>
+<div class="d-flex justify-content-between"><span>Delivery</span><strong>@(Model.DeliveryFee==0?"Free":"Rs. "+Model.DeliveryFee.ToString("#,##0"))</strong></div>
+<div class="d-flex justify-content-between fs-5"><span>Total</span><strong>Rs. @Model.Total.ToString("#,##0")</strong></div>
+<hr /><h5 class="display-font">Delivery</h5>
+<p class="small mb-1"><strong>@Model.RecipientName</strong><br />@Model.AddressLine, @Model.City @Model.PostalCode<br />@Model.Phone</p>
+<p class="small"><strong>Payment:</strong> @(Model.Payment?.Method) — @(Model.Payment?.Status)</p>
+@if(Model.Status!=OrderStatus.Cancelled&&Model.Status!=OrderStatus.Delivered){
+<form asp-action="CancelOrder" method="post" data-confirm="Cancel this order? Stock will be restored.">
+<input type="hidden" name="id" value="@Model.Id" /><button class="btn btn-outline-danger w-100" type="submit">Cancel Order</button></form>}
+<a class="btn btn-link w-100" asp-action="Orders">Back to orders</a>
+</div></div></div></section>

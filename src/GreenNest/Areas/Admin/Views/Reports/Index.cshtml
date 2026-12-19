@@ -1,0 +1,16 @@
+@model ReportViewModel
+@{ ViewData["Title"]="Sales Reports"; }
+<p class="eyebrow">Insights</p><h1 class="mb-4">Sales Reports</h1>
+<div class="row g-3">
+<div class="col-md-4"><div class="card stat-card"><div class="num">Rs. @Model.TotalSales.ToString("#,##0")</div><div>Total Sales (excl. cancelled)</div></div></div>
+<div class="col-md-4"><div class="card stat-card"><div class="num">@Model.TotalOrders</div><div>Total Orders</div></div></div>
+<div class="col-md-4"><div class="card stat-card"><div class="num">Rs. @Model.AverageOrderValue.ToString("#,##0")</div><div>Average Order Value</div></div></div>
+</div>
+<div class="row g-4 mt-2"><div class="col-lg-7"><div class="card p-4"><h4 class="display-font">Product-Wise Sales</h4>
+@if(Model.ProductWise.Count==0){<p class="mb-0">No sales yet.</p>}
+else{<div class="table-responsive"><table class="table"><thead><tr><th>Product</th><th>Qty Sold</th><th>Revenue</th></tr></thead><tbody>
+@foreach(var x in Model.ProductWise){<tr><td class="fw-bold">@x.Product</td><td>@x.Quantity</td><td>Rs. @x.Revenue.ToString("#,##0")</td></tr>}
+</tbody></table></div>}</div></div>
+<div class="col-lg-5"><div class="card p-4"><h4 class="display-font">Order Status Report</h4>
+@foreach(var kv in Model.ByStatus){<div class="d-flex justify-content-between py-1"><span>@kv.Key</span><strong>@kv.Value</strong></div>}
+</div></div></div>

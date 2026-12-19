@@ -1,0 +1,36 @@
+@model ProductFormViewModel
+@{ ViewData["Title"]=Model.Id==0?"Add Product":"Edit Product"; }
+<p class="eyebrow">Catalogue</p><h1 class="mb-4">@ViewData["Title"]</h1>
+<form asp-action="Save" method="post" enctype="multipart/form-data"><input type="hidden" asp-for="Id" />
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-4"><div class="col-lg-7"><div class="card p-4">
+<label class="form-label">Name</label><input class="form-control mb-2" asp-for="Name" /><span asp-validation-for="Name" class="text-danger small"></span>
+<label class="form-label mt-2">Category</label><select class="form-select mb-2" asp-for="CategoryId">
+@foreach(var c in Model.Categories){<option value="@c.Id">@c.Name</option>}</select>
+<label class="form-label mt-2">Description</label><textarea class="form-control mb-2" asp-for="Description" rows="4"></textarea>
+<div class="row"><div class="col-md-4"><label class="form-label mt-2">Price (Rs.)</label><input class="form-control" asp-for="Price" /></div>
+<div class="col-md-4"><label class="form-label mt-2">Compare-at price</label><input class="form-control" asp-for="CompareAtPrice" /></div>
+<div class="col-md-4"><label class="form-label mt-2">Stock</label><input class="form-control" asp-for="StockQuantity" /></div></div>
+<label class="form-label mt-3">Product image (JPG/PNG/WebP/SVG, max 3 MB)</label>
+<input class="form-control" asp-for="Image" type="file" accept=".jpg,.jpeg,.png,.webp,.svg" />
+<span asp-validation-for="Image" class="text-danger small"></span>
+@if(Model.ImageUrl!=null){<img src="@Model.ImageUrl" class="rounded-3 mt-3" width="140" alt="Current image" />}
+<div class="d-flex gap-4 mt-3 flex-wrap">
+<div class="form-check"><input class="form-check-input" asp-for="IsActive" /><label class="form-check-label" asp-for="IsActive">Active</label></div>
+<div class="form-check"><input class="form-check-input" asp-for="IsFeatured" /><label class="form-check-label" asp-for="IsFeatured">Featured</label></div>
+<div class="form-check"><input class="form-check-input" asp-for="IsBestSeller" /><label class="form-check-label" asp-for="IsBestSeller">Best seller</label></div></div>
+</div></div>
+<div class="col-lg-5"><div class="card p-4"><h4 class="display-font">Plant Care Attributes</h4>
+<p class="small" style="color:var(--gn-muted)">Leave blank for tools, pots and care products.</p>
+<label class="form-label">Plant type</label><input class="form-control mb-2" asp-for="PlantType" />
+<label class="form-label mt-2">Sunlight</label><select class="form-select mb-2" asp-for="Sunlight">
+<option value="">—</option><option>Low Light</option><option>Bright Indirect</option><option>Full Sun</option></select>
+<label class="form-label mt-2">Watering frequency</label><input class="form-control mb-2" asp-for="WateringFrequency" placeholder="Weekly" />
+<label class="form-label mt-2">Difficulty</label><select class="form-select mb-2" asp-for="Difficulty">
+<option value="">—</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+<label class="form-label mt-2">Suitability</label><select class="form-select mb-2" asp-for="Suitability">
+<option value="">—</option><option>Indoor</option><option>Outdoor</option><option>Both</option></select>
+<label class="form-label mt-2">Care instructions</label><textarea class="form-control" asp-for="CareInstructions" rows="3"></textarea>
+</div></div></div>
+<button class="btn btn-primary btn-lg mt-4" type="submit">Save Product</button>
+<a class="btn btn-link mt-4" asp-action="Index">Cancel</a></form>

@@ -1,0 +1,17 @@
+@model List<Product>
+@{ ViewData["Title"]="Products"; }
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+<div><p class="eyebrow">Catalogue</p><h1>Products</h1></div>
+<a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Add Product</a></div>
+<form method="get" class="d-flex gap-2 my-3"><input class="form-control" name="search" value="@ViewData["Search"]" placeholder="Search products..." />
+<button class="btn btn-outline-primary" type="submit">Search</button></form>
+<div class="card p-3"><div class="table-responsive"><table class="table align-middle">
+<thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Active</th><th></th></tr></thead><tbody>
+@foreach(var p in Model){<tr><td><div class="d-flex align-items-center gap-2">
+<img src="@(p.ImageUrl ?? "/images/placeholder.svg")" width="48" height="48" class="rounded-3" style="object-fit:cover" alt="@p.Name" />
+<strong>@p.Name</strong></div></td><td>@p.Category.Name</td><td>Rs. @p.Price.ToString("#,##0")</td>
+<td>@p.StockQuantity</td><td>@(p.IsActive?"Yes":"No")</td>
+<td class="text-end"><a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+<form asp-action="Delete" method="post" class="d-inline" data-confirm="Delete this product?">
+<input type="hidden" name="id" value="@p.Id" /><button class="btn btn-outline-danger btn-sm" type="submit">Delete</button></form></td></tr>}
+</tbody></table></div></div>

@@ -1,0 +1,35 @@
+@model ShopViewModel
+@{ ViewData["Title"]="Shop"; }
+<section class="section container">
+ <p class="eyebrow">GreenNest Shop</p><h1 class="mb-4">Plants &amp; Gardening Essentials</h1>
+ 
+<form method="get" class="filter-bar mb-4"><div class="row g-2 align-items-end">
+ <div class="col-md-3"><label class="form-label">Search</label><input class="form-control" name="search" value="@Model.Search" placeholder="Plant name..." /></div>
+ <div class="col-md-2"><label class="form-label">Category</label><select class="form-select" name="categoryId">
+   <option value="">All categories</option>
+   @foreach(var c in Model.Categories){<option value="@c.Id" selected="@(Model.CategoryId==c.Id)">@c.Name</option>}</select></div>
+ <div class="col-md-2"><label class="form-label">Sunlight</label><select class="form-select" name="sunlight">
+   <option value="">Any light</option>
+   @foreach(var s in new[]{"Low Light","Bright Indirect","Full Sun"}){<option selected="@(Model.Sunlight==s)">@s</option>}</select></div>
+ <div class="col-md-2"><label class="form-label">Difficulty</label><select class="form-select" name="difficulty">
+   <option value="">Any level</option>
+   @foreach(var s in new[]{"Beginner","Intermediate","Advanced"}){<option selected="@(Model.Difficulty==s)">@s</option>}</select></div>
+ <div class="col-md-2"><label class="form-label">Sort</label><select class="form-select" name="sort">
+   <option value="">Featured</option><option value="price-asc" selected="@(Model.Sort=="price-asc")">Price: Low to High</option>
+   <option value="price-desc" selected="@(Model.Sort=="price-desc")">Price: High to Low</option>
+   <option value="name" selected="@(Model.Sort=="name")">Name A-Z</option></select></div>
+ <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+</div></form>
+
+ @if(Model.Result.Items.Count==0){<div class="empty-state"><h3>No products found</h3><p>Try a different search or clear the filters.</p>
+ <a class="btn btn-outline-primary" asp-action="Index">Clear filters</a></div>}
+ else{
+ <p class="text-muted">@Model.Result.TotalCount product(s) found</p>
+ <div class="row g-3">@foreach(var p in Model.Result.Items){<div class="col-6 col-lg-4"><partial name="_ProductCard" model="p" /></div>}</div>
+ <nav class="mt-4"><ul class="pagination justify-content-center">
+  @for(var i=1;i<=Model.Result.TotalPages;i++){<li class="page-item @(i==Model.Result.Page?"active":"")">
+   <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId"
+      asp-route-sort="@Model.Sort" asp-route-sunlight="@Model.Sunlight" asp-route-difficulty="@Model.Difficulty"
+      asp-route-suitability="@Model.Suitability">@i</a></li>}
+ </ul></nav>}
+</section>

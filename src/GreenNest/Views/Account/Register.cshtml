@@ -1,0 +1,13 @@
+@model RegisterViewModel
+@{ ViewData["Title"]="Create Account"; }
+<section class="section container"><div class="row justify-content-center"><div class="col-md-6 col-lg-5">
+<div class="card p-4"><p class="eyebrow">GreenNest Account</p><h1 class="mb-3">Create Account</h1>
+<form asp-action="Register" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<label class="form-label">Full name</label><input class="form-control mb-2" asp-for="FullName" /><span asp-validation-for="FullName" class="text-danger small"></span>
+<label class="form-label mt-2">Email</label><input class="form-control mb-2" asp-for="Email" /><span asp-validation-for="Email" class="text-danger small"></span>
+<label class="form-label mt-2">Password</label><input class="form-control mb-2" asp-for="Password" /><span asp-validation-for="Password" class="text-danger small"></span>
+<label class="form-label mt-2">Confirm password</label><input class="form-control mb-3" asp-for="ConfirmPassword" /><span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+<button class="btn btn-primary w-100" type="submit">Register</button>
+<p class="small mt-3 mb-0">Already have an account? <a asp-action="Login">Login</a></p></form>
+</div>
+</div></div></section>

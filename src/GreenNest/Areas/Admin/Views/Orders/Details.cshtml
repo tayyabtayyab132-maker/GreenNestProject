@@ -1,0 +1,19 @@
+@model Order
+@{ ViewData["Title"]="Order "+Model.OrderNumber; }
+<p class="eyebrow">Fulfilment</p><h1>@Model.OrderNumber <span class="badge-soft">@Model.Status</span></h1>
+<p style="color:var(--gn-muted)">@Model.User.FullName (@Model.User.Email) · @Model.PlacedAt.ToString("dd MMM yyyy")</p>
+<div class="row g-4"><div class="col-lg-8"><div class="card p-3"><div class="table-responsive">
+<table class="table"><thead><tr><th>Product</th><th>Unit Price</th><th>Qty</th><th>Line Total</th></tr></thead><tbody>
+@foreach(var i in Model.Items){<tr><td class="fw-bold">@i.ProductName</td><td>Rs. @i.UnitPrice.ToString("#,##0")</td>
+<td>@i.Quantity</td><td>Rs. @i.LineTotal.ToString("#,##0")</td></tr>}</tbody></table></div></div></div>
+<div class="col-lg-4"><div class="card p-4"><h4 class="display-font">Manage Order</h4>
+<div class="d-flex justify-content-between"><span>Total</span><strong>Rs. @Model.Total.ToString("#,##0")</strong></div>
+<p class="small mt-2"><strong>Deliver to:</strong> @Model.RecipientName, @Model.AddressLine, @Model.City · @Model.Phone<br />
+<strong>Payment:</strong> @(Model.Payment?.Method) — @(Model.Payment?.Status)</p>
+<form asp-action="UpdateStatus" method="post"><input type="hidden" name="id" value="@Model.Id" />
+<label class="form-label">Order status</label>
+<select class="form-select mb-3" name="status">@foreach(var s in Enum.GetValues<OrderStatus>()){
+<option value="@s" selected="@(Model.Status==s)">@s</option>}</select>
+<button class="btn btn-primary w-100" type="submit">Update Status</button></form>
+<p class="small mt-2 mb-0" style="color:var(--gn-muted)">Cancelling restores stock; delivering marks Cash on Delivery as paid.</p>
+</div></div></div>

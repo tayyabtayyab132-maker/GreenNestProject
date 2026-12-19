@@ -1,0 +1,12 @@
+@model List<ApplicationUser>
+@{ ViewData["Title"]="Customers"; var counts=(Dictionary<string,int>)ViewData["OrderCounts"]!; }
+<p class="eyebrow">People</p><h1 class="mb-4">Customers</h1>
+<div class="card p-3"><div class="table-responsive"><table class="table align-middle">
+<thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Orders</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach(var c in Model){var locked=c.LockoutEnd.HasValue&&c.LockoutEnd>DateTimeOffset.UtcNow;<tr>
+<td class="fw-bold">@c.FullName</td><td>@c.Email</td><td>@c.CreatedAt.ToString("dd MMM yyyy")</td>
+<td>@(counts.TryGetValue(c.Id,out var n)?n:0)</td><td>@(locked?"Locked":"Active")</td>
+<td class="text-end"><form asp-action="ToggleLock" method="post" data-confirm="@(locked?"Unlock":"Lock") this customer?">
+<input type="hidden" name="id" value="@c.Id" />
+<button class="btn btn-outline-primary btn-sm" type="submit">@(locked?"Unlock":"Lock")</button></form></td></tr>}
+</tbody></table></div></div>

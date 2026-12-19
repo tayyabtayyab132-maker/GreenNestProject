@@ -1,0 +1,31 @@
+@model Product
+@{
+    var approved = Model.Reviews.Where(r => r.IsApproved).ToList();
+    var avg = approved.Count == 0 ? 0 : approved.Average(r => r.Rating);
+}
+<article class="card product-card">
+ <div class="thumb">
+  <a asp-controller="Shop" asp-action="Details" asp-route-slug="@Model.Slug">
+    <img src="@(Model.ImageUrl ?? "/images/placeholder.svg")" alt="@Model.Name" loading="lazy" /></a>
+  @if (!Model.InStock) { <span class="badge text-bg-danger stock-badge">Out of Stock</span> }
+  else if (Model.StockQuantity <= 5) { <span class="badge text-bg-warning stock-badge">Only @Model.StockQuantity left</span> }
+  else { <span class="badge-soft stock-badge">In Stock</span> }
+ </div>
+ <div class="body">
+  <small class="text-uppercase" style="color:var(--gn-muted)">@Model.Category.Name</small>
+  <a class="name" asp-controller="Shop" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Name</a>
+  @if (approved.Count > 0) { <div class="stars">@string.Concat(Enumerable.Repeat("★", (int)Math.Round(avg)))<span class="text-muted small"> (@approved.Count)</span></div> }
+  <div><span class="price">Rs. @Model.Price.ToString("#,##0")</span>
+  @if (Model.CompareAtPrice.HasValue) { <span class="price-old">Rs. @Model.CompareAtPrice.Value.ToString("#,##0")</span> }</div>
+  <div>
+   @if (Model.Sunlight != null) { <span class="care-chip"><i class="bi bi-sun"></i> @Model.Sunlight</span> }
+   @if (Model.Difficulty != null) { <span class="care-chip">@Model.Difficulty</span> }
+  </div>
+  <form asp-controller="Cart" asp-action="Add" method="post" class="mt-auto pt-2">
+    <input type="hidden" name="productId" value="@Model.Id" /><input type="hidden" name="quantity" value="1" />
+    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+    <button class="btn btn-primary w-100" type="submit" @(Model.InStock ? "" : "disabled")>
+      <i class="bi bi-basket"></i> @(Model.InStock ? "Add to Cart" : "Out of Stock")</button>
+  </form>
+ </div>
+</article>

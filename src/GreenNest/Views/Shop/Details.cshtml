@@ -1,0 +1,67 @@
+@model ProductDetailsViewModel
+@{ ViewData["Title"]=Model.Product.Name; var p=Model.Product; }
+<section class="section container">
+ <nav class="small mb-3"><a asp-action="Index">Shop</a> / @p.Category.Name / <strong>@p.Name</strong></nav>
+ <div class="row g-5">
+  <div class="col-lg-6"><div class="card overflow-hidden"><img class="img-fluid" src="@(p.ImageUrl ?? "/images/placeholder.svg")" alt="@p.Name" /></div></div>
+  <div class="col-lg-6">
+   <span class="badge-soft">@p.Category.Name</span>
+   <h1 class="mt-2">@p.Name</h1>
+   @if(p.Reviews.Count>0){<div class="stars">@string.Concat(Enumerable.Repeat("★",(int)Math.Round(Model.AverageRating)))
+     <span class="text-muted">@Model.AverageRating.ToString("0.0") (@p.Reviews.Count review(s))</span></div>}
+   <div class="my-3"><span class="price fs-3">Rs. @p.Price.ToString("#,##0")</span>
+   @if(p.CompareAtPrice.HasValue){<span class="price-old">Rs. @p.CompareAtPrice.Value.ToString("#,##0")</span>}</div>
+   <p>@p.Description</p>
+   <p>@if(p.InStock){<span class="badge-soft"><i class="bi bi-check-circle"></i> In stock (@p.StockQuantity available)</span>}
+      else{<span class="badge text-bg-danger">Out of stock</span>}</p>
+   @if(p.Sunlight!=null||p.WateringFrequency!=null||p.Difficulty!=null){
+   <div class="card p-3 my-3"><h5 class="display-font">Plant Care</h5><div class="row small g-2">
+     @if(p.PlantType!=null){<div class="col-6"><strong>Type:</strong> @p.PlantType</div>}
+     @if(p.Suitability!=null){<div class="col-6"><strong>Suitability:</strong> @p.Suitability</div>}
+     @if(p.Sunlight!=null){<div class="col-6"><i class="bi bi-sun"></i> <strong>Sunlight:</strong> @p.Sunlight</div>}
+     @if(p.WateringFrequency!=null){<div class="col-6"><i class="bi bi-droplet"></i> <strong>Watering:</strong> @p.WateringFrequency</div>}
+     @if(p.Difficulty!=null){<div class="col-6"><i class="bi bi-bar-chart"></i> <strong>Difficulty:</strong> @p.Difficulty</div>}
+   </div>@if(p.CareInstructions!=null){<p class="small mt-2 mb-0">@p.CareInstructions</p>}</div>}
+   <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex gap-2 align-items-center flex-wrap">
+     <input type="hidden" name="productId" value="@p.Id" />
+     <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+     <div class="input-group" style="width:150px">
+       <button class="btn btn-outline-primary" type="button" data-qty-step="#qty" data-delta="-1">−</button>
+       <input id="qty" class="form-control qty-input" type="number" name="quantity" value="1" min="1" max="@p.StockQuantity" />
+       <button class="btn btn-outline-primary" type="button" data-qty-step="#qty" data-delta="1">+</button>
+     </div>
+     <button class="btn btn-primary btn-lg" type="submit" @(p.InStock?"":"disabled")><i class="bi bi-basket"></i> Add to Cart</button>
+   </form>
+   <p class="small mt-3" style="color:var(--gn-muted)"><i class="bi bi-truck"></i> Cash on Delivery · Free delivery over Rs. 5,000</p>
+  </div>
+ </div>
+
+ <div class="row g-5 mt-4"><div class="col-lg-7">
+  <h2>Customer Reviews</h2>
+  @if(p.Reviews.Count==0){<div class="empty-state"><p class="mb-0">No approved reviews yet. Purchased this plant? Share your experience.</p></div>}
+  @foreach(var r in p.Reviews.OrderByDescending(r=>r.CreatedAt)){
+   <div class="card p-3 mb-3"><div class="stars">@string.Concat(Enumerable.Repeat("★",r.Rating))</div>
+   @if(r.Title!=null){<strong>@r.Title</strong>}<p class="mb-1">@r.Comment</p>
+   <small style="color:var(--gn-muted)">@r.User.FullName · @r.CreatedAt.ToString("dd MMM yyyy")</small></div>}
+ </div><div class="col-lg-5">
+  @if(Model.CanReview){
+   <div class="card p-4"><h4 class="display-font">Review this product</h4>
+   <form asp-action="Review" method="post">
+     <input type="hidden" name="ProductId" value="@p.Id" /><input type="hidden" name="Slug" value="@p.Slug" />
+     <label class="form-label">Rating</label>
+     <select class="form-select mb-2" name="Rating">@for(var i=5;i>=1;i--){<option value="@i">@i star(s)</option>}</select>
+     <label class="form-label">Title</label><input class="form-control mb-2" name="Title" maxlength="120" />
+     <label class="form-label">Your review</label><textarea class="form-control mb-3" name="Comment" rows="4" required maxlength="1000"></textarea>
+     <button class="btn btn-primary w-100" type="submit">Submit for moderation</button>
+   </form></div>
+  } else if (User.Identity?.IsAuthenticated == true) {
+   <div class="card p-4"><h4 class="display-font">Reviews</h4><p class="mb-0 small">Only customers who purchased this product can review it, once per product.</p></div>
+  } else {
+   <div class="card p-4"><h4 class="display-font">Reviews</h4><p class="small">Login after purchasing to leave a review.</p>
+   <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login">Login</a></div>
+  }
+ </div></div>
+
+ @if(Model.Related.Count>0){<h2 class="mt-5 mb-4">You May Also Like</h2>
+ <div class="row g-3">@foreach(var r in Model.Related){<div class="col-6 col-lg-3"><partial name="_ProductCard" model="r" /></div>}</div>}
+</section>
