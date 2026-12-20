@@ -22,7 +22,11 @@ public class CartController : Controller
     {
         try { await _cart.AddAsync(UserId,productId,quantity); TempData["Success"]="Added to your cart."; }
         catch (InvalidOperationException ex) { TempData["Error"]=ex.Message; }
-        return Redirect(returnUrl ?? Url.Action("Index","Shop")!);
+        // Only ever redirect back to a page on this site (e.g. the product
+        // details page the item was added from, including its ?slug=...).
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return LocalRedirect(returnUrl);
+        return RedirectToAction("Index","Shop");
     }
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(int cartItemId,int quantity)

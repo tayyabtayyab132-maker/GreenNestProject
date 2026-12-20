@@ -36,7 +36,15 @@
 .gn-footer h5{color:#fff;font-family:var(--gn-font-display)}
 .empty-state{text-align:center;padding:3.5rem 1rem;border:1px dashed var(--gn-border);border-radius:var(--gn-radius);background:var(--gn-surface)}
 .filter-bar{background:var(--gn-surface);border:1px solid var(--gn-border);border-radius:var(--gn-radius);padding:1.1rem;box-shadow:var(--gn-shadow)}
-.qty-input{width:76px;text-align:center}
+/* Quantity stepper: the number must stay clearly visible between the
+   - / + buttons, so hide the browser's native number spinners (they
+   squeezed the value out) and give the input fixed room + strong text. */
+.qty-group{width:168px;flex-wrap:nowrap}
+.qty-input{width:72px;flex:0 0 72px;text-align:center;font-weight:700;font-size:1.05rem;
+  color:var(--gn-text);background:var(--gn-surface);padding:.6rem .25rem;
+  -moz-appearance:textfield;appearance:textfield}
+.qty-input::-webkit-outer-spin-button,.qty-input::-webkit-inner-spin-button{
+  -webkit-appearance:none;margin:0}
 .table{--bs-table-bg:transparent;color:var(--gn-text)}
 .table thead th{color:var(--gn-muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em}
 .admin-shell{display:flex;min-height:100vh}

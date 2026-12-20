@@ -24,8 +24,8 @@
    </div>@if(p.CareInstructions!=null){<p class="small mt-2 mb-0">@p.CareInstructions</p>}</div>}
    <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex gap-2 align-items-center flex-wrap">
      <input type="hidden" name="productId" value="@p.Id" />
-     <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-     <div class="input-group" style="width:150px">
+     <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+     <div class="input-group qty-group">
        <button class="btn btn-outline-primary" type="button" data-qty-step="#qty" data-delta="-1">−</button>
        <input id="qty" class="form-control qty-input" type="number" name="quantity" value="1" min="1" max="@p.StockQuantity" />
        <button class="btn btn-outline-primary" type="button" data-qty-step="#qty" data-delta="1">+</button>
